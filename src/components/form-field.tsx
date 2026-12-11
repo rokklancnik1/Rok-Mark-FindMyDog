@@ -10,6 +10,11 @@ type FormFieldProps = {
   error?: string;
   keyboardType?: KeyboardTypeOptions;
   maxLength?: number;
+  /** Skrije vnos (za gesla). */
+  secure?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words';
+  /** Kaj se zgodi ob pritisku na Enter / »Pojdi« na tipkovnici. */
+  onSubmitEditing?: () => void;
 };
 
 /** Vnosno polje z oznako in sporočilom o napaki. */
@@ -21,6 +26,9 @@ export default function FormField({
   error,
   keyboardType = 'default',
   maxLength,
+  secure = false,
+  autoCapitalize = 'sentences',
+  onSubmitEditing,
 }: FormFieldProps) {
   return (
     <View style={styles.field}>
@@ -34,6 +42,11 @@ export default function FormField({
         placeholderTextColor={colors.textLight}
         keyboardType={keyboardType}
         maxLength={maxLength}
+        secureTextEntry={secure}
+        autoCapitalize={secure ? 'none' : autoCapitalize}
+        autoCorrect={!secure && autoCapitalize !== 'none'}
+        onSubmitEditing={onSubmitEditing}
+        returnKeyType={onSubmitEditing ? 'go' : 'default'}
       />
       {error && <Text style={styles.error}>{error}</Text>}
     </View>

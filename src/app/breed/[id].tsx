@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 
+import BreedImage from '@/components/breed-image';
 import EmptyState from '@/components/empty-state';
 import FeedbackMessage from '@/components/feedback-message';
 import PrimaryButton from '@/components/primary-button';
 import ScreenContainer from '@/components/screen-container';
 import { useAppData } from '@/context/app-data-context';
+import { getBreedImage } from '@/data/breed-images';
 import { energyLabels, findBreedById, sizeLabels } from '@/data/breeds';
 import { useFeedback } from '@/hooks/use-feedback';
 import { borderRadius, colors, fontSize, spacing } from '@/theme';
@@ -31,6 +33,7 @@ export default function BreedDetailsScreen() {
   }
 
   const favorite = isFavorite(breed.id);
+  const image = getBreedImage(breed.id);
 
   const handleToggleFavorite = async () => {
     const saved = await toggleFavorite(breed.id);
@@ -55,7 +58,15 @@ export default function BreedDetailsScreen() {
   return (
     <ScreenContainer withTopInset={false}>
       <View style={styles.header}>
-        <Text style={styles.emoji}>{breed.emoji}</Text>
+        <BreedImage breed={breed} size={260} rounded={false} />
+        {image && (
+          <Text
+            style={styles.credit}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(image.source)}>
+            Foto: {image.author} · {image.license} · Wikimedia Commons
+          </Text>
+        )}
         <Text style={styles.name}>{breed.name}</Text>
         <Text style={styles.short}>{breed.shortDescription}</Text>
       </View>
@@ -90,8 +101,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: spacing.md,
   },
-  emoji: {
-    fontSize: 90,
+  credit: {
+    alignSelf: 'stretch',
+    fontSize: fontSize.small - 2,
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
+    textDecorationLine: 'underline',
   },
   name: {
     fontSize: fontSize.title,

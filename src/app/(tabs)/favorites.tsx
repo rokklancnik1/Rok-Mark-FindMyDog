@@ -6,6 +6,7 @@ import ScreenContainer from '@/components/screen-container';
 import ScreenHeader from '@/components/screen-header';
 import { useAppData } from '@/context/app-data-context';
 import { breeds } from '@/data/breeds';
+import { openBreed } from '@/utils/navigation';
 
 export default function FavoritesScreen() {
   const { favorites } = useAppData();
@@ -30,11 +31,9 @@ export default function FavoritesScreen() {
         favoriteBreeds.map((breed) => (
           <DogCard
             key={breed.id}
-            name={breed.name}
-            description={breed.shortDescription}
-            emoji={breed.emoji}
+            breed={breed}
             isFavorite
-            onPress={() => router.push({ pathname: '/breed/[id]', params: { id: breed.id } })}
+            onPress={() => openBreed(breed.id)}
           />
         ))
       )}

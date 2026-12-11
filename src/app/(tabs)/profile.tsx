@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import DogCard from '@/components/dog-card';
 import EmptyState from '@/components/empty-state';
@@ -10,9 +10,12 @@ import PrimaryButton from '@/components/primary-button';
 import ScreenContainer from '@/components/screen-container';
 import ScreenHeader from '@/components/screen-header';
 import { useAppData } from '@/context/app-data-context';
+import { useAuth } from '@/context/auth-context';
 import { findBreedById } from '@/data/breeds';
 import { useFeedback } from '@/hooks/use-feedback';
 import { borderRadius, colors, fontSize, spacing } from '@/theme';
+import { confirmAction } from '@/utils/confirm';
+import { openBreed } from '@/utils/navigation';
 import { hasErrors, Profile, ProfileErrors, validateProfile } from '@/utils/validation';
 
 const emptyProfile: Profile = { name: '', age: '', city: '' };
@@ -90,26 +93,34 @@ function formatDate(isoDate: string): string {
 
 export default function ProfileScreen() {
   const { isLoaded, profile, searchHistory, clearSearchHistory } = useAppData();
+  const { user, logout } = useAuth();
+  const { feedback, showFeedback } = useFeedback();
 
-  const confirmClearHistory = () => {
-    Alert.alert('Izbriši zgodovino', 'Ali res želiš izbrisati vse shranjene rezultate?', [
-      { text: 'Prekliči', style: 'cancel' },
-      {
-        text: 'Izbriši',
-        style: 'destructive',
-        onPress: async () => {
-          const cleared = await clearSearchHistory();
-          if (!cleared) Alert.alert('Napaka', 'Zgodovine ni bilo mogoče izbrisati.');
-        },
-      },
-    ]);
+  const handleClearHistory = async () => {
+    const confirmed = await confirmAction(
+      'Izbriši zgodovino',
+      'Ali res želiš izbrisati vse shranjene rezultate?',
+      'Izbriši'
+    );
+    if (!confirmed) return;
+    const cleared = await clearSearchHistory();
+    if (cleared) {
+      showFeedback('success', 'Zgodovina je izbrisana.');
+    } else {
+      showFeedback('error', 'Zgodovine ni bilo mogoče izbrisati. Poskusi znova.');
+    }
+  };
+
+  const handleLogout = async () => {
+    const confirmed = await confirmAction('Odjava', 'Ali se res želiš odjaviti?', 'Odjava');
+    if (confirmed) await logout();
   };
 
   return (
     <ScreenContainer>
       <ScreenHeader
         title={profile ? `Živjo, ${profile.name}! 👋` : 'Moj profil 👤'}
-        subtitle="Tvoji podatki in rezultati vprašalnika so shranjeni na tem telefonu."
+        subtitle={`Prijavljen kot @${user?.username}. Tvoji podatki so ločeni od drugih uporabnikov.`}
       />
 
       {!isLoaded ? (
@@ -141,24 +152,22 @@ export default function ProfileScreen() {
                       {'\n'}
                       {entry.answers.join(' · ')}
                     </Text>
-                    <DogCard
-                      name={breed.name}
-                      description={breed.shortDescription}
-                      emoji={breed.emoji}
-                      onPress={() =>
-                        router.push({ pathname: '/breed/[id]', params: { id: breed.id } })
-                      }
-                    />
+                    <DogCard breed={breed} onPress={() => openBreed(breed.id)} />
                   </View>
                 );
               })}
               <PrimaryButton
                 label="Izbriši zgodovino"
                 variant="danger"
-                onPress={confirmClearHistory}
+                onPress={handleClearHistory}
               />
             </>
           )}
+          {feedback && <FeedbackMessage type={feedback.type} message={feedback.message} />}
+
+          <View style={styles.logout}>
+            <PrimaryButton label="Odjava" variant="secondary" onPress={handleLogout} />
+          </View>
         </>
       )}
     </ScreenContainer>
@@ -180,6 +189,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   historyTitle: {
+    marginTop: spacing.xl,
+  },
+  logout: {
     marginTop: spacing.xl,
   },
   historyMeta: {

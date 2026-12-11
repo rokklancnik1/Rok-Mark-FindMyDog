@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,42 +8,41 @@ import PrimaryButton from '@/components/primary-button';
 import ScreenContainer from '@/components/screen-container';
 import ScreenHeader from '@/components/screen-header';
 import { useAppData } from '@/context/app-data-context';
-import { Answers, QuestionId, questions } from '@/data/questions';
+import { questions } from '@/data/questions';
 import { useFeedback } from '@/hooks/use-feedback';
 import { borderRadius, colors, fontSize, spacing } from '@/theme';
-import { BreedMatch, calculateProgress, rankBreeds } from '@/utils/recommend-breed';
+import { openBreed } from '@/utils/navigation';
+import { calculateProgress, rankBreeds } from '@/utils/recommend-breed';
 
 // Koliko pasem pokažemo na lestvici, preden uporabnik tapne »Prikaži vse«.
 const TOP_COUNT = 5;
 
-function openBreed(id: string) {
-  router.push({ pathname: '/breed/[id]', params: { id } });
-}
-
 export default function QuestionnaireScreen() {
-  const [answers, setAnswers] = useState<Answers>({});
-  const [ranking, setRanking] = useState<BreedMatch[] | null>(null);
   const [showAll, setShowAll] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
-  const { addSearchResult, isFavorite } = useAppData();
+  const {
+    questionnaireAnswers: answers,
+    isResultShown,
+    savedResultId,
+    answerQuestion,
+    showResult,
+    resetQuestionnaire,
+    addSearchResult,
+    isFavorite,
+  } = useAppData();
   const { feedback, showFeedback } = useFeedback();
 
   const answeredCount = Object.keys(answers).length;
   const progress = calculateProgress(answeredCount, questions.length);
   const completed = answeredCount === questions.length;
-
-  const handleAnswer = (id: QuestionId, value: string) => {
-    setAnswers((previous) => ({ ...previous, [id]: value }));
-    setRanking(null);
-    setIsSaved(false);
-  };
+  const ranking = isResultShown ? rankBreeds(answers) : null;
+  const isSaved = savedResultId !== null;
 
   const handleShowResult = () => {
     if (!completed) {
       showFeedback('error', 'Odgovori na vsa vprašanja, preden prikažeš rezultat.');
       return;
     }
-    setRanking(rankBreeds(answers));
+    showResult();
     setShowAll(false);
   };
 
@@ -65,18 +63,12 @@ export default function QuestionnaireScreen() {
       answers: answerLabels,
     });
     if (saved) {
-      setIsSaved(true);
       showFeedback('success', 'Rezultat je shranjen v zgodovino iskanj (zavihek Profil).');
     } else {
       showFeedback('error', 'Rezultata ni bilo mogoče shraniti. Poskusi znova.');
     }
   };
 
-  const handleReset = () => {
-    setAnswers({});
-    setRanking(null);
-    setIsSaved(false);
-  };
 
   return (
     <ScreenContainer>
@@ -107,7 +99,7 @@ export default function QuestionnaireScreen() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 style={[styles.option, selected && styles.selectedOption]}
-                onPress={() => handleAnswer(question.id, option.value)}>
+                onPress={() => answerQuestion(question.id, option.value)}>
                 <Text style={[styles.optionText, selected && styles.selectedText]}>
                   {option.label}
                 </Text>
@@ -125,9 +117,7 @@ export default function QuestionnaireScreen() {
           <Text style={styles.resultTitle}>Odlično! 🐶</Text>
           <Text style={styles.resultText}>Najbolj ti ustreza:</Text>
           <DogCard
-            name={best.breed.name}
-            description={best.breed.shortDescription}
-            emoji={best.breed.emoji}
+            breed={best.breed}
             isFavorite={isFavorite(best.breed.id)}
             onPress={() => openBreed(best.breed.id)}
           />
@@ -138,8 +128,7 @@ export default function QuestionnaireScreen() {
             <BreedMatchCard
               key={match.breed.id}
               rank={index + 1}
-              name={match.breed.name}
-              emoji={match.breed.emoji}
+              breed={match.breed}
               percent={match.percent}
               onPress={() => openBreed(match.breed.id)}
             />
@@ -157,7 +146,7 @@ export default function QuestionnaireScreen() {
             onPress={handleSaveResult}
             disabled={isSaved}
           />
-          <PrimaryButton label="Začni znova" variant="secondary" onPress={handleReset} />
+          <PrimaryButton label="Začni znova" variant="secondary" onPress={resetQuestionnaire} />
         </View>
       )}
 

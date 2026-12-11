@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
@@ -9,6 +8,7 @@ import ScreenHeader from '@/components/screen-header';
 import { useAppData } from '@/context/app-data-context';
 import { breeds } from '@/data/breeds';
 import { borderRadius, colors, fontSize, spacing } from '@/theme';
+import { openBreed } from '@/utils/navigation';
 
 export default function ExploreScreen() {
   const [search, setSearch] = useState('');
@@ -45,11 +45,9 @@ export default function ExploreScreen() {
         filteredBreeds.map((breed) => (
           <DogCard
             key={breed.id}
-            name={breed.name}
-            description={breed.shortDescription}
-            emoji={breed.emoji}
+            breed={breed}
             isFavorite={isFavorite(breed.id)}
-            onPress={() => router.push({ pathname: '/breed/[id]', params: { id: breed.id } })}
+            onPress={() => openBreed(breed.id)}
           />
         ))
       )}

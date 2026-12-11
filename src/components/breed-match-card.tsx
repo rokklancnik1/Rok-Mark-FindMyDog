@@ -1,11 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import BreedImage from '@/components/breed-image';
+import { Breed } from '@/data/breeds';
 import { borderRadius, colors, fontSize, spacing } from '@/theme';
 
 type BreedMatchCardProps = {
   rank: number;
-  name: string;
-  emoji: string;
+  breed: Breed;
   percent: number;
   onPress: () => void;
 };
@@ -18,26 +19,20 @@ function barColor(percent: number): string {
 }
 
 /** Vrstica na lestvici pasem z odstotkom ujemanja. */
-export default function BreedMatchCard({
-  rank,
-  name,
-  emoji,
-  percent,
-  onPress,
-}: BreedMatchCardProps) {
+export default function BreedMatchCard({ rank, breed, percent, onPress }: BreedMatchCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${rank}. ${name}, ujemanje ${percent} odstotkov`}
+      accessibilityLabel={`${rank}. ${breed.name}, ujemanje ${percent} odstotkov`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <Text style={styles.rank}>{rank}.</Text>
-      <Text style={styles.emoji}>{emoji}</Text>
+      <BreedImage breed={breed} size={40} />
 
       <View style={styles.info}>
         <View style={styles.titleRow}>
           <Text style={styles.name} numberOfLines={1}>
-            {name}
+            {breed.name}
           </Text>
           <Text style={[styles.percent, { color: barColor(percent) }]}>{percent} %</Text>
         </View>
@@ -67,17 +62,14 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   rank: {
-    width: 26,
+    width: 28,
     fontSize: fontSize.body - 1,
     fontWeight: 'bold',
     color: colors.textSecondary,
   },
-  emoji: {
-    fontSize: 28,
-    marginRight: spacing.sm + spacing.xs,
-  },
   info: {
     flex: 1,
+    marginLeft: spacing.sm + spacing.xs,
   },
   titleRow: {
     flexDirection: 'row',

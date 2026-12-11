@@ -38,6 +38,51 @@ export function validateProfile(profile: Profile): ProfileErrors {
   return errors;
 }
 
-export function hasErrors(errors: ProfileErrors): boolean {
-  return Object.keys(errors).length > 0;
+export type Credentials = {
+  username: string;
+  password: string;
+  confirmPassword?: string;
+};
+
+export type CredentialErrors = Partial<Record<keyof Credentials, string>>;
+
+/** Preveri podatke za registracijo. */
+export function validateRegistration(credentials: Credentials): CredentialErrors {
+  const errors: CredentialErrors = {};
+  const username = credentials.username.trim();
+  const { password, confirmPassword } = credentials;
+
+  if (username.length === 0) {
+    errors.username = 'Vpiši uporabniško ime.';
+  } else if (username.length < 3 || username.length > 20) {
+    errors.username = 'Uporabniško ime mora imeti od 3 do 20 znakov.';
+  } else if (!/^[a-zA-Z0-9_.]+$/.test(username)) {
+    errors.username = 'Uporabi samo črke brez šumnikov, številke, piko in podčrtaj.';
+  }
+
+  if (password.length === 0) {
+    errors.password = 'Vpiši geslo.';
+  } else if (password.length < 6) {
+    errors.password = 'Geslo mora imeti vsaj 6 znakov.';
+  } else if (!/\d/.test(password) || !/[a-zA-Z]/.test(password)) {
+    errors.password = 'Geslo mora vsebovati vsaj eno črko in eno številko.';
+  }
+
+  if (confirmPassword !== password) {
+    errors.confirmPassword = 'Gesli se ne ujemata.';
+  }
+
+  return errors;
+}
+
+/** Preveri, ali sta pri prijavi izpolnjeni obe polji. */
+export function validateLogin(credentials: Credentials): CredentialErrors {
+  const errors: CredentialErrors = {};
+  if (credentials.username.trim().length === 0) errors.username = 'Vpiši uporabniško ime.';
+  if (credentials.password.length === 0) errors.password = 'Vpiši geslo.';
+  return errors;
+}
+
+export function hasErrors(errors: object): boolean {
+  return Object.values(errors).some(Boolean);
 }

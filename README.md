@@ -13,12 +13,13 @@ Aplikacija je narejena z ogrodjem **React Native** in **Expo** (navigacija z **E
 
 ## Funkcionalnosti (v0.1)
 
-1. **Vprašalnik s priporočilom pasme:** 4 vprašanja, prikaz napredka in izračun ujemanja vsake pasme v odstotkih. Prikaže najprimernejšo pasmo in lestvico vseh pasem.
-2. **Priljubljene pasme:** pasmo dodaš ali odstraniš na zaslonu s podrobnostmi, seznam vidiš v zavihku *Priljubljene*.
-3. **Profil in zgodovina iskanj:** obrazec (ime, starost, kraj) s preverjanjem vnosa in sporočili o napakah. Rezultate vprašalnika lahko shraniš in kasneje pregledaš ali izbrišeš.
-4. **Seznam pasem z iskanjem** in zaslon s **podrobnostmi pasme** (gumb nazaj).
-5. **Lokalno shranjevanje:** profil, priljubljene in zgodovina ostanejo shranjeni tudi po ponovnem zagonu aplikacije.
-6. **Povratne informacije:** sporočila ob uspešnem shranjevanju, ob napaki in prikaz, ko je seznam prazen.
+1. **Registracija in prijava:** vsak uporabnik ima svoj račun in svoje podatke (priljubljene, profil, zgodovino). Uporabnik ostane prijavljen tudi po ponovnem zagonu aplikacije.
+2. **Vprašalnik s priporočilom pasme:** 4 vprašanja, prikaz napredka in izračun ujemanja vsake pasme v odstotkih. Prikaže najprimernejšo pasmo in lestvico vseh pasem.
+3. **Priljubljene pasme:** pasmo dodaš ali odstraniš na zaslonu s podrobnostmi, seznam vidiš v zavihku *Priljubljene*.
+4. **Profil in zgodovina iskanj:** obrazec (ime, starost, kraj) s preverjanjem vnosa in sporočili o napakah. Rezultate vprašalnika lahko shraniš in kasneje pregledaš ali izbrišeš.
+5. **57 pasem z resničnimi fotografijami**, iskanjem in zaslonom s **podrobnostmi pasme** (gumb nazaj).
+6. **Lokalno shranjevanje:** računi, profil, priljubljene in zgodovina ostanejo shranjeni tudi po ponovnem zagonu aplikacije.
+7. **Povratne informacije:** sporočila ob uspešnem shranjevanju, ob napaki in prikaz, ko je seznam prazen.
 
 ## Zaslonski posnetki
 
@@ -35,8 +36,10 @@ Aplikacija je narejena z ogrodjem **React Native** in **Expo** (navigacija z **E
 ```
 src/
 ├── app/                      # zasloni (Expo Router)
-│   ├── _layout.tsx           # Stack navigacija + ponudnik podatkov
-│   ├── (tabs)/               # zavihki
+│   ├── _layout.tsx           # Stack navigacija, zaščita zaslonov (prijava)
+│   ├── login.tsx             # Prijava
+│   ├── register.tsx          # Registracija
+│   ├── (tabs)/               # zavihki (samo za prijavljene)
 │   │   ├── _layout.tsx
 │   │   ├── index.tsx         # Domov
 │   │   ├── explore.tsx       # Pasme (iskanje)
@@ -45,11 +48,12 @@ src/
 │   │   └── profile.tsx       # Profil (obrazec + zgodovina)
 │   └── breed/[id].tsx        # Podrobnosti pasme
 ├── components/               # ponovno uporabne komponente
-├── context/                  # skupno stanje aplikacije (AsyncStorage)
-├── data/                     # testni podatki (pasme, vprašanja)
+├── context/                  # prijava (auth) in podatki uporabnika (AsyncStorage)
+├── data/                     # testni podatki (pasme, vprašanja, fotografije)
 ├── hooks/                    # lastni React hooki
 ├── utils/                    # pomožne funkcije (priporočilo, validacija, shranjevanje)
 └── theme.ts                  # barve, pisave in razmiki
+scripts/fetch-breed-images.js # poišče fotografije pasem na Wikimedia Commons
 docs/                         # seznam nalog, dnevnik dela, testiranje, posnetki
 ```
 
@@ -81,15 +85,15 @@ docs/                         # seznam nalog, dnevnik dela, testiranje, posnetki
 
 ## Znane pomanjkljivosti
 
-- Podatki o pasmah so testni podatki v datoteki `src/data/breeds.ts` (23 pasem). Ni še strežnika.
-- Namesto fotografij pasem so prikazani emojiji.
-- Ujemanje v odstotkih je izračunano preprosto, iz 4 lastnosti pasme (velikost, energija, primernost za stanovanje in za začetnike).
-- Podatki so shranjeni samo na napravi, zato se ne prenesejo na drug telefon.
+- Podatki o pasmah so testni podatki v datoteki `src/data/breeds.ts` (57 pasem). Ni še strežnika.
+- Računi in podatki so shranjeni samo na telefonu: račun ne deluje na drugem telefonu. Gesla so shranjena zgoščeno (SHA-256 s soljo), a lokalna prijava ni tako varna kot prijava prek strežnika.
+- Fotografije se nalagajo z interneta. Brez povezave se namesto fotografije prikaže emoji.
+- Ujemanje v odstotkih je izračunano preprosto, iz 4 lastnosti pasme (velikost, energija, primernost za stanovanje in za začetnike), zato ima lahko več pasem enak odstotek.
 - V Expo Go se prikaže ikona aplikacije Expo Go. Lastna ikona je vidna šele v samostojni gradnji (`eas build`).
 
 ## Načrt za naslednjo različico (v0.2)
 
-- Fotografije pasem in več pasem (pridobljenih s strežnika ali javnega API-ja).
+- Prijava prek strežnika (npr. Firebase ali Supabase), da so podatki dostopni z več naprav.
 - Natančnejši vprašalnik (alergije, otroci, čas za psa, stroški).
 - Filtriranje seznama pasem po velikosti in energiji.
 - Primerjava dveh pasem.
@@ -105,5 +109,6 @@ docs/                         # seznam nalog, dnevnik dela, testiranje, posnetki
 
 - Koda aplikacije: [MIT](LICENSE).
 - Ikona aplikacije (taca) je lastno delo.
+- **Fotografije pasem** so z [Wikimedia Commons](https://commons.wikimedia.org) in imajo proste licence (CC BY, CC BY-SA, javna domena ...). Avtor in licenca sta prikazana pod fotografijo na zaslonu s podrobnostmi (s povezavo na izvirnik). Seznam vseh avtorjev in licenc je v [`src/data/breed-images.json`](src/data/breed-images.json).
 - Emojiji se prikazujejo s sistemsko pisavo naprave (niso vključeni v projekt).
-- Uporabljene knjižnice (Expo, React Native, Expo Router, AsyncStorage) so odprtokodne z licenco MIT.
+- Uporabljene knjižnice (Expo, React Native, Expo Router, AsyncStorage, expo-crypto, expo-image) so odprtokodne z licenco MIT.
