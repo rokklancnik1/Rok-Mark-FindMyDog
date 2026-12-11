@@ -13,7 +13,7 @@ Aplikacija je narejena z ogrodjem **React Native** in **Expo** (navigacija z **E
 
 ## Funkcionalnosti (v0.1)
 
-1. **Vprašalnik s priporočilom pasme:** 4 vprašanja, prikaz napredka, točkovanje pasem in priporočilo najprimernejše pasme.
+1. **Vprašalnik s priporočilom pasme:** 4 vprašanja, prikaz napredka in izračun ujemanja vsake pasme v odstotkih. Prikaže najprimernejšo pasmo in lestvico vseh pasem.
 2. **Priljubljene pasme:** pasmo dodaš ali odstraniš na zaslonu s podrobnostmi, seznam vidiš v zavihku *Priljubljene*.
 3. **Profil in zgodovina iskanj:** obrazec (ime, starost, kraj) s preverjanjem vnosa in sporočili o napakah. Rezultate vprašalnika lahko shraniš in kasneje pregledaš ali izbrišeš.
 4. **Seznam pasem z iskanjem** in zaslon s **podrobnostmi pasme** (gumb nazaj).
@@ -81,9 +81,9 @@ docs/                         # seznam nalog, dnevnik dela, testiranje, posnetki
 
 ## Znane pomanjkljivosti
 
-- Podatki o pasmah so testni podatki v datoteki `src/data/breeds.ts` (8 pasem). Ni še strežnika.
+- Podatki o pasmah so testni podatki v datoteki `src/data/breeds.ts` (23 pasem). Ni še strežnika.
 - Namesto fotografij pasem so prikazani emojiji.
-- Algoritem priporočila je preprost (točkovanje po 4 lastnostih).
+- Ujemanje v odstotkih je izračunano preprosto, iz 4 lastnosti pasme (velikost, energija, primernost za stanovanje in za začetnike).
 - Podatki so shranjeni samo na napravi, zato se ne prenesejo na drug telefon.
 - V Expo Go se prikaže ikona aplikacije Expo Go. Lastna ikona je vidna šele v samostojni gradnji (`eas build`).
 

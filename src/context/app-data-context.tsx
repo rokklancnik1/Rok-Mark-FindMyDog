@@ -6,6 +6,7 @@ import { Profile } from '@/utils/validation';
 export type SearchResult = {
   id: string;
   breedId: string;
+  matchPercent?: number; // ujemanje najboljše pasme (0–100)
   date: string; // ISO datum
   answers: string[]; // berljivi odgovori, npr. "Stanovanje"
 };

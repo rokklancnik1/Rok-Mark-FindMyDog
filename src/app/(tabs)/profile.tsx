@@ -136,7 +136,10 @@ export default function ProfileScreen() {
                 return (
                   <View key={entry.id}>
                     <Text style={styles.historyMeta}>
-                      {formatDate(entry.date)} · {entry.answers.join(' · ')}
+                      {formatDate(entry.date)}
+                      {entry.matchPercent !== undefined && ` · ujemanje ${entry.matchPercent} %`}
+                      {'\n'}
+                      {entry.answers.join(' · ')}
                     </Text>
                     <DogCard
                       name={breed.name}

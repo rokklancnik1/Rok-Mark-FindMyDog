@@ -16,6 +16,7 @@ export const colors = {
   success: '#2E7D32',
   successBackground: '#E6F2E7',
   favorite: '#C2410C',
+  warning: '#B26A00',
 };
 
 export const spacing = {

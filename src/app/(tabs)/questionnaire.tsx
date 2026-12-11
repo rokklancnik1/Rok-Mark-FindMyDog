@@ -2,21 +2,29 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import BreedMatchCard from '@/components/breed-match-card';
 import DogCard from '@/components/dog-card';
 import FeedbackMessage from '@/components/feedback-message';
 import PrimaryButton from '@/components/primary-button';
 import ScreenContainer from '@/components/screen-container';
 import ScreenHeader from '@/components/screen-header';
 import { useAppData } from '@/context/app-data-context';
-import { Breed } from '@/data/breeds';
 import { Answers, QuestionId, questions } from '@/data/questions';
 import { useFeedback } from '@/hooks/use-feedback';
 import { borderRadius, colors, fontSize, spacing } from '@/theme';
-import { calculateProgress, recommendBreed } from '@/utils/recommend-breed';
+import { BreedMatch, calculateProgress, rankBreeds } from '@/utils/recommend-breed';
+
+// Koliko pasem pokažemo na lestvici, preden uporabnik tapne »Prikaži vse«.
+const TOP_COUNT = 5;
+
+function openBreed(id: string) {
+  router.push({ pathname: '/breed/[id]', params: { id } });
+}
 
 export default function QuestionnaireScreen() {
   const [answers, setAnswers] = useState<Answers>({});
-  const [result, setResult] = useState<Breed | null>(null);
+  const [ranking, setRanking] = useState<BreedMatch[] | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const { addSearchResult, isFavorite } = useAppData();
   const { feedback, showFeedback } = useFeedback();
@@ -27,7 +35,7 @@ export default function QuestionnaireScreen() {
 
   const handleAnswer = (id: QuestionId, value: string) => {
     setAnswers((previous) => ({ ...previous, [id]: value }));
-    setResult(null);
+    setRanking(null);
     setIsSaved(false);
   };
 
@@ -36,8 +44,12 @@ export default function QuestionnaireScreen() {
       showFeedback('error', 'Odgovori na vsa vprašanja, preden prikažeš rezultat.');
       return;
     }
-    setResult(recommendBreed(answers));
+    setRanking(rankBreeds(answers));
+    setShowAll(false);
   };
+
+  const best = ranking?.[0];
+  const visibleRanking = ranking ? (showAll ? ranking : ranking.slice(0, TOP_COUNT)) : [];
 
   // Berljivi odgovori, npr. ["Stanovanje", "Zelo aktiven", ...]
   const answerLabels = questions.map(
@@ -46,8 +58,12 @@ export default function QuestionnaireScreen() {
   );
 
   const handleSaveResult = async () => {
-    if (!result) return;
-    const saved = await addSearchResult({ breedId: result.id, answers: answerLabels });
+    if (!best) return;
+    const saved = await addSearchResult({
+      breedId: best.breed.id,
+      matchPercent: best.percent,
+      answers: answerLabels,
+    });
     if (saved) {
       setIsSaved(true);
       showFeedback('success', 'Rezultat je shranjen v zgodovino iskanj (zavihek Profil).');
@@ -58,7 +74,7 @@ export default function QuestionnaireScreen() {
 
   const handleReset = () => {
     setAnswers({});
-    setResult(null);
+    setRanking(null);
     setIsSaved(false);
   };
 
@@ -104,17 +120,38 @@ export default function QuestionnaireScreen() {
 
       <PrimaryButton label="Poišči mojo pasmo →" onPress={handleShowResult} />
 
-      {result && (
+      {ranking && best && (
         <View style={styles.result}>
           <Text style={styles.resultTitle}>Odlično! 🐶</Text>
-          <Text style={styles.resultText}>Glede na tvoje odgovore ti priporočamo:</Text>
+          <Text style={styles.resultText}>Najbolj ti ustreza:</Text>
           <DogCard
-            name={result.name}
-            description={result.shortDescription}
-            emoji={result.emoji}
-            isFavorite={isFavorite(result.id)}
-            onPress={() => router.push({ pathname: '/breed/[id]', params: { id: result.id } })}
+            name={best.breed.name}
+            description={best.breed.shortDescription}
+            emoji={best.breed.emoji}
+            isFavorite={isFavorite(best.breed.id)}
+            onPress={() => openBreed(best.breed.id)}
           />
+          <Text style={styles.bestPercent}>Ujemanje: {best.percent} %</Text>
+
+          <Text style={styles.rankingTitle}>Lestvica ujemanja</Text>
+          {visibleRanking.map((match, index) => (
+            <BreedMatchCard
+              key={match.breed.id}
+              rank={index + 1}
+              name={match.breed.name}
+              emoji={match.breed.emoji}
+              percent={match.percent}
+              onPress={() => openBreed(match.breed.id)}
+            />
+          ))}
+          {ranking.length > TOP_COUNT && (
+            <PrimaryButton
+              label={showAll ? 'Prikaži manj' : `Prikaži vse pasme (${ranking.length})`}
+              variant="secondary"
+              onPress={() => setShowAll((previous) => !previous)}
+            />
+          )}
+
           <PrimaryButton
             label={isSaved ? '✓ Shranjeno' : 'Shrani rezultat'}
             onPress={handleSaveResult}
@@ -130,6 +167,20 @@ export default function QuestionnaireScreen() {
 }
 
 const styles = StyleSheet.create({
+  bestPercent: {
+    fontSize: fontSize.large + 2,
+    fontWeight: 'bold',
+    color: colors.success,
+    textAlign: 'center',
+    marginBottom: spacing.sm,
+  },
+  rankingTitle: {
+    fontSize: fontSize.large,
+    fontWeight: 'bold',
+    color: colors.primaryDark,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
   progressContainer: {
     marginBottom: spacing.lg,
   },
