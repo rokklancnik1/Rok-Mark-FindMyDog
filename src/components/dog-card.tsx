@@ -1,53 +1,83 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '@/theme';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { borderRadius, colors, fontSize, spacing } from '@/theme';
 
 type DogCardProps = {
   name: string;
   description: string;
   emoji: string;
+  isFavorite?: boolean;
+  onPress?: () => void;
 };
 
+/** Kartica pasme. Če ima onPress, odpre podrobnosti. */
 export default function DogCard({
   name,
   description,
   emoji,
+  isFavorite = false,
+  onPress,
 }: DogCardProps) {
   return (
-    <View style={styles.card}>
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${name}. ${description}`}
+      disabled={!onPress}
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <Text style={styles.emoji}>{emoji}</Text>
 
       <View style={styles.info}>
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.description}>{description}</Text>
       </View>
-    </View>
+
+      {isFavorite && <Text style={styles.favorite}>♥</Text>}
+      {onPress && <Text style={styles.arrow}>›</Text>}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.white,
-    padding: 18,
-    borderRadius: 16,
-    marginBottom: 14,
+    padding: spacing.md + 2,
+    borderRadius: borderRadius.medium + 2,
+    marginBottom: spacing.md - 2,
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pressed: {
+    opacity: 0.75,
   },
   emoji: {
-    fontSize: 42,
-    marginRight: 16,
+    fontSize: 40,
+    marginRight: spacing.md,
   },
   info: {
     flex: 1,
   },
   name: {
-    fontSize: 18,
+    fontSize: fontSize.large,
     fontWeight: 'bold',
     color: colors.primaryDark,
   },
   description: {
-    fontSize: 13,
+    fontSize: fontSize.small + 1,
     color: colors.textSecondary,
-    marginTop: 5,
+    marginTop: spacing.xs,
+    lineHeight: 20,
+  },
+  favorite: {
+    fontSize: 20,
+    color: colors.favorite,
+    marginLeft: spacing.sm,
+  },
+  arrow: {
+    fontSize: 28,
+    color: colors.textLight,
+    marginLeft: spacing.sm,
   },
 });

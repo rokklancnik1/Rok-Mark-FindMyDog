@@ -1,33 +1,24 @@
-import { Tabs } from 'expo-router/js-tabs';
-import { Text } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
+import { AppDataProvider } from '@/context/app-data-context';
 import { colors } from '@/theme';
-
-function TabIcon({ emoji }: { emoji: string }) {
-  return <Text style={{ fontSize: 20 }}>{emoji}</Text>;
-}
 
 export default function RootLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.white },
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{ title: 'Domov', tabBarIcon: () => <TabIcon emoji="🏠" /> }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{ title: 'Pasme', tabBarIcon: () => <TabIcon emoji="🐾" /> }}
-      />
-      <Tabs.Screen
-        name="questionnaire"
-        options={{ title: 'Vprašalnik', tabBarIcon: () => <TabIcon emoji="📝" /> }}
-      />
-    </Tabs>
+    <AppDataProvider>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerTintColor: colors.primaryDark,
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+          headerBackTitle: 'Nazaj',
+          contentStyle: { backgroundColor: colors.background },
+        }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="breed/[id]" options={{ title: 'Podrobnosti pasme' }} />
+      </Stack>
+    </AppDataProvider>
   );
 }
